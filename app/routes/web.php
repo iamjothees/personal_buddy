@@ -1,10 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\IdeaController;
+use App\Http\Controllers\WorkLogController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+Route::get('/ideas', [IdeaController::class, 'index'])->name('ideas.index');
+Route::get('/logs', [WorkLogController::class, 'index'])->name('logs.index');
 
 Route::view('/preview', 'preview');
 

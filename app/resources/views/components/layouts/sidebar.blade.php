@@ -8,19 +8,19 @@
     </div>
     
     <nav class="sidebar-nav">
-        <a href="#" class="btn btn-ghost active">
+        <a href="{{ route('dashboard') }}" class="btn btn-ghost {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i data-lucide="layout-dashboard"></i>
             <span>Dashboard</span>
         </a>
-        <a href="#" class="btn btn-ghost">
+        <a href="{{ route('tasks.index') }}" class="btn btn-ghost {{ request()->routeIs('tasks.*') ? 'active' : '' }}">
             <i data-lucide="check-square"></i>
             <span>Tasks</span>
         </a>
-        <a href="#" class="btn btn-ghost">
+        <a href="{{ route('ideas.index') }}" class="btn btn-ghost {{ request()->routeIs('ideas.*') ? 'active' : '' }}">
             <i data-lucide="lightbulb"></i>
             <span>Ideation</span>
         </a>
-        <a href="#" class="btn btn-ghost">
+        <a href="{{ route('logs.index') }}" class="btn btn-ghost {{ request()->routeIs('logs.*') ? 'active' : '' }}">
             <i data-lucide="clipboard-list"></i>
             <span>Logs</span>
         </a>
