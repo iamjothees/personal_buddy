@@ -20,5 +20,8 @@
             </div>
         </main>
     </div>
+
+    <!-- Global UI Elements -->
+    <x-ui.toast />
 </body>
 </html>
