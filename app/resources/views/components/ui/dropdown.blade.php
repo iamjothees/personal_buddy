@@ -1,13 +1,12 @@
 @props(['align' => 'right'])
 
 <div 
-    class="relative" 
+    class="relative inline-block" 
     x-data="{ open: false }" 
     @click.outside="open = false" 
-    @close.stop="open = false" 
-    style="position: relative; display: inline-block;"
+    @close.stop="open = false"
 >
-    <div @click="open = ! open" style="cursor: pointer;">
+    <div @click="open = ! open" class="cursor-pointer">
         {{ $trigger }}
     </div>
 
@@ -19,8 +18,8 @@
         x-transition:leave="transition ease-in duration-75"
         x-transition:leave-start="opacity-100 scale-100 transform translateY(0)"
         x-transition:leave-end="opacity-0 scale-95 transform translateY(-10px)"
-        class="dropdown-menu glass-panel"
-        style="display: none; {{ $align === 'right' ? 'right: 0;' : 'left: 0;' }}"
+        class="absolute top-full mt-2 min-w-[200px] z-50 bg-[#0a1423fa] border border-border-glass rounded-xl py-2 shadow-[0_10px_40px_rgba(0,0,0,0.5)] flex flex-col bg-bg-panel backdrop-blur-xl transition-transform duration-300 transition-colors hover:border-border-glass-light {{ $align === 'right' ? 'right-0' : 'left-0' }}"
+        style="display: none;"
     >
         {{ $slot }}
     </div>

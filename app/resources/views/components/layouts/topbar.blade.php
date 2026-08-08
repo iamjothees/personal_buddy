@@ -1,22 +1,22 @@
 <!-- Header -->
-<header class="app-header">
-    <div style="flex: 1; position: relative; width: 100%;">
-        <i data-lucide="search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted);"></i>
-        <input type="text" class="input-glass" placeholder="Search tasks, ideas, logs..." style="padding-left: 2.75rem; width: 100%; box-sizing: border-box;">
+<header class="p-4 pt-4 pb-2 flex flex-col-reverse gap-3 items-stretch z-10 lg:py-4 lg:px-8 lg:flex-row lg:items-center">
+    <div class="flex-1 relative w-full">
+        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[var(--color-text-muted)]"></i>
+        <input type="text" class="bg-black/30 border border-border-glass text-text-main pr-4 py-2 rounded-lg outline-none transition-all duration-200 font-inherit text-sm focus:border-accent-primary focus:bg-black/50 focus:ring-[3px] focus:ring-accent-glow pl-11 w-full box-border" placeholder="Search tasks, ideas, logs...">
     </div>
     
-    <div class="header-actions">
+    <div class="flex justify-between items-center w-full lg:w-auto lg:justify-end">
         <!-- Active Timer Widget -->
-        <div class="glass-panel" style="padding: 0.35rem 0.5rem 0.35rem 1rem; border-radius: 999px; display: flex; align-items: center; gap: 0.75rem; background-color: rgba(0,0,0,0.3);">
-            <i data-lucide="clock" class="hide-mobile" style="width: 18px; height: 18px; color: var(--text-muted);"></i>
-            <span class="hide-mobile" style="color: var(--text-muted); font-size: 0.9rem;">Focus Timer:</span>
-            <span style="color: var(--accent-primary); font-family: monospace; font-size: 1.15rem; font-weight: 600; letter-spacing: 1px;">00:32:15</span>
-            <button class="btn btn-primary" style="padding: 0.4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: 0.5rem;">
-                <i data-lucide="play" style="width: 16px; height: 16px;"></i>
+        <div class="bg-bg-panel backdrop-blur-xl border border-border-glass shadow-[0_8px_32px_rgba(0,0,0,0.2)] transition-transform duration-300 transition-colors hover:border-border-glass-light pr-2 pl-4 py-1.5 rounded-full flex items-center gap-3 bg-black/30">
+            <i data-lucide="clock" class="hidden lg:inline-flex w-[18px] h-[18px] text-[var(--color-text-muted)]"></i>
+            <span class="hidden lg:inline-flex text-[0.9rem] text-[var(--color-text-muted)]">Focus Timer:</span>
+            <span class="text-[var(--color-accent-primary)] font-mono text-[1.15rem] font-semibold tracking-[1px]">00:32:15</span>
+            <button class="inline-flex items-center justify-center px-4 py-1.5 rounded-lg font-semibold cursor-pointer transition-all duration-200 text-[0.85rem] tracking-wide no-underline bg-gradient-to-br from-[#33eeff] to-[#00b3cc] text-black shadow-[0_4px_15px_var(--color-accent-glow)] hover:shadow-[0_6px_20px_rgba(0,229,255,0.5)] hover:-translate-y-0.5 p-1.5 rounded-full flex items-center justify-center w-9 h-9 ml-2">
+                <i data-lucide="play" class="w-4 h-4"></i>
             </button>
         </div>
         
         <!-- Profile / Settings Placeholder -->
-        <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #00e5ff, #0099b3); cursor: pointer; border: 2px solid var(--border-glass); margin-left: 1rem; flex-shrink: 0;"></div>
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#00e5ff] to-[#0099b3] cursor-pointer border-2 border-[var(--color-border-glass)] ml-4 shrink-0"></div>
     </div>
 </header>

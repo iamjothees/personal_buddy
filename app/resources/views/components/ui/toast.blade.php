@@ -11,7 +11,7 @@
         }
     }"
     @notify.window="add($event.detail); $nextTick(() => window.createIcons({ icons: window.lucideIcons }))"
-    class="toast-container"
+    class="fixed bottom-8 right-8 z-[200] flex flex-col gap-4 pointer-events-none"
 >
     <template x-for="notice in notices" :key="notice.id">
         <div 
@@ -22,26 +22,26 @@
             x-transition:leave="transition ease-in duration-300"
             x-transition:leave-start="opacity-100 transform translate-x-0"
             x-transition:leave-end="opacity-0 transform translate-x-full"
-            class="glass-panel toast"
+            class="bg-bg-panel backdrop-blur-xl border border-border-glass rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)] transition-transform duration-300 transition-colors hover:border-border-glass-light bg-[#0a1423f2] border-l-4 border-accent-primary py-2 px-3 pointer-events-auto flex items-center gap-4 shadow-[0_10px_40px_rgba(0,0,0,0.5)] min-w-[300px] rounded-xl"
             :class="notice.type === 'error' ? 'toast-error' : (notice.type === 'success' ? 'toast-success' : 'toast-info')"
         >
-            <div style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;">
+            <div class="flex items-center justify-center w-6 h-6">
                 <template x-if="notice.type === 'success'">
-                    <i data-lucide="check-circle" style="color: var(--accent-primary);"></i>
+                    <i data-lucide="check-circle" class="text-[var(--color-accent-primary)]"></i>
                 </template>
                 <template x-if="notice.type === 'error'">
-                    <i data-lucide="alert-circle" style="color: #ef4444;"></i>
+                    <i data-lucide="alert-circle" class="text-[#ef4444]"></i>
                 </template>
                 <template x-if="notice.type !== 'success' && notice.type !== 'error'">
-                    <i data-lucide="info" style="color: var(--text-main);"></i>
+                    <i data-lucide="info" class="text-[var(--color-text-main)]"></i>
                 </template>
             </div>
-            <div style="flex: 1;">
-                <p x-text="notice.title" style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.2rem;" x-show="notice.title"></p>
-                <p x-text="notice.message" style="font-size: 0.9rem; color: var(--text-muted);"></p>
+            <div class="flex-1">
+                <p x-text="notice.title" class="font-semibold text-[0.85rem] mb-1" x-show="notice.title"></p>
+                <p x-text="notice.message" class="text-[0.8rem] text-[var(--color-text-muted)]"></p>
             </div>
-            <button @click="remove(notice.id)" style="background: transparent; border: none; cursor: pointer; color: var(--text-muted);">
-                <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+            <button @click="remove(notice.id)" class="bg-transparent border-none cursor-pointer text-[var(--color-text-muted)] hover:text-white transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
     </template>

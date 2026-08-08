@@ -8,15 +8,15 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 </head>
 <body>
-    <div class="app-container">
+    <div class="flex flex-col min-h-screen pb-[80px] lg:grid lg:grid-cols-[240px_1fr] lg:pb-0">
         <x-layouts.sidebar />
 
         <!-- Main Area -->
-        <main class="app-content-wrapper">
+        <main class="flex-1 flex flex-col max-w-[100vw] overflow-x-hidden">
             <x-layouts.topbar />
 
             <!-- Page Content -->
-            <div class="app-content">
+            <div class="px-4 pt-3 pb-8 flex-1 max-w-[100vw] overflow-x-hidden lg:px-8 lg:pt-2 lg:pb-8">
                 {{ $slot }}
             </div>
         </main>

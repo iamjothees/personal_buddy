@@ -29,9 +29,9 @@
             };
             config.render = {
                 option: function(data, escape) {
-                    return '<div class=\'ts-custom-option\' style=\'display: flex; flex-direction: column;\'>' + 
-                           '<span style=\'font-weight: 500;\'>' + escape(data.title) + '</span>' + 
-                           (data.subtitle ? '<span style=\'font-size: 0.8rem; color: var(--text-muted);\'>' + escape(data.subtitle) + '</span>' : '') +
+                    return '<div class=\'ts-custom-option flex flex-col\'>' + 
+                           '<span class=\'font-medium\'>' + escape(data.title) + '</span>' + 
+                           (data.subtitle ? '<span class=\'text-[0.8rem] text-[var(--color-text-muted)]\'>' + escape(data.subtitle) + '</span>' : '') +
                            '</div>';
                 }
             };
@@ -40,8 +40,7 @@
             new window.TomSelect(this.$refs.select, config);
         }
     }"
-    class="ts-wrapper-custom"
-    style="width: 100%;"
+    class="ts-wrapper-custom w-full"
 >
     <select x-ref="select" {{ $multiple ? 'multiple' : '' }} {{ $attributes }} autocomplete="off">
         {{ $slot }}
