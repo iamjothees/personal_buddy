@@ -7,7 +7,8 @@ use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\WorkLogController;
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+Route::put('tasks/reorder', [TaskController::class, 'reorder'])->name('tasks.reorder');
+Route::resource('tasks', TaskController::class)->except(['create', 'show', 'edit']);
 Route::get('/ideas', [IdeaController::class, 'index'])->name('ideas.index');
 Route::get('/logs', [WorkLogController::class, 'index'])->name('logs.index');
 

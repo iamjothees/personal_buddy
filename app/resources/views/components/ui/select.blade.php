@@ -10,7 +10,7 @@
             let config = {
                 placeholder: '{{ $placeholder }}',
                 create: false,
-                plugins: ['remove_button'],
+                plugins: {{ $multiple ? "['remove_button']" : "[]" }},
             };
             
             @if($ajaxUrl)
