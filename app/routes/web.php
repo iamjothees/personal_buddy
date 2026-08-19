@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Livewire\Home;
+use App\Livewire\Dashboard;
 use App\Livewire\About;
 
-Route::get('/', Home::class)->name('home');
+Route::get('/', Dashboard::class)->name('dashboard');
 Route::get('/about', About::class)->name('about');
