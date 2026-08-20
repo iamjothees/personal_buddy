@@ -32,7 +32,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Timer Widget -->
-        <div class="lg:col-span-2 flex flex-col bg-white dark:bg-[#111] rounded-3xl p-5 md:p-8 border border-gray-100 dark:border-gray-800/60 shadow-sm aspect-square max-h-[800px] max-w-[800px] mx-auto w-full">
+        <div class="lg:col-span-2 flex flex-col bg-white dark:bg-[#111] rounded-3xl p-5 md:p-8 border border-gray-100 dark:border-gray-800/60 shadow-sm min-h-[450px] lg:h-[calc(100vh-12rem)] lg:max-h-[700px] w-full">
             <div class="flex items-center justify-between mb-4 md:mb-6">
                 <h2 class="text-base font-semibold text-gray-800 dark:text-gray-200 flex items-center">
                     <i data-lucide="timer" class="w-5 h-5 mr-2 text-indigo-500"></i>
@@ -90,6 +90,35 @@
                         <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
                     </button>
                 </div>
+            </div>
+
+            <!-- Recent Sessions -->
+            <div class="bg-white dark:bg-[#111] rounded-3xl p-6 border border-gray-100 dark:border-gray-800/60 shadow-sm flex-1">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Recent Sessions</h3>
+                    <a href="/history" wire:navigate class="text-xs text-indigo-500 hover:text-indigo-600 dark:text-indigo-400 dark:hover:text-indigo-300">View All</a>
+                </div>
+                
+                @if(count($recentSessions) > 0)
+                    <div class="space-y-3">
+                        @foreach($recentSessions as $session)
+                            <div class="flex justify-between items-center p-3 rounded-xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-gray-800/50">
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
+                                        {{ $session->updated_at->diffForHumans() }}
+                                    </span>
+                                </div>
+                                <div class="font-mono text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                                    {{ gmdate("H:i:s", $session->accumulated_time) }}
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-6 text-sm text-gray-400 dark:text-gray-600">
+                        No past sessions.
+                    </div>
+                @endif
             </div>
         </div>
 

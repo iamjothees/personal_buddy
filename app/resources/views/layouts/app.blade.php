@@ -48,6 +48,10 @@
                     <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
                     <span>Dashboard</span>
                 </a>
+                <a href="/history" wire:navigate class="flex items-center px-3 py-2.5 rounded-lg transition-colors {{ request()->is('history') ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/50' }}">
+                    <i data-lucide="history" class="w-5 h-5 mr-3"></i>
+                    <span>History</span>
+                </a>
                 <a href="/about" wire:navigate class="flex items-center px-3 py-2.5 rounded-lg transition-colors {{ request()->is('about') ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/50' }}">
                     <i data-lucide="cpu" class="w-5 h-5 mr-3"></i>
                     <span>Nodes</span>
@@ -87,6 +91,10 @@
                 <a href="/" wire:navigate class="flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors {{ request()->is('/') ? 'text-indigo-500 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400' }}">
                     <i data-lucide="layout-dashboard" class="w-6 h-6 {{ request()->is('/') ? 'fill-indigo-500/20' : '' }}"></i>
                     <span class="text-[10px] font-medium">Dashboard</span>
+                </a>
+                <a href="/history" wire:navigate class="flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors {{ request()->is('history') ? 'text-indigo-500 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400' }}">
+                    <i data-lucide="history" class="w-6 h-6 {{ request()->is('history') ? 'fill-indigo-500/20' : '' }}"></i>
+                    <span class="text-[10px] font-medium">History</span>
                 </a>
                 <a href="/about" wire:navigate class="flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors {{ request()->is('about') ? 'text-indigo-500 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400' }}">
                     <i data-lucide="cpu" class="w-6 h-6 {{ request()->is('about') ? 'fill-indigo-500/20' : '' }}"></i>

@@ -20,7 +20,7 @@ class Dashboard extends Component
     {
         $this->recentSessions = TimerSession::where('status', 'stopped')
             ->orderBy('updated_at', 'desc')
-            ->take(5)
+            ->take(3)
             ->get();
     }
 
