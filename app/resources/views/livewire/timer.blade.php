@@ -67,6 +67,7 @@
             });
         }
     }" 
+    @reverb-timer-synced.window="$wire.syncState()"
     class="flex flex-col h-full justify-between">
 
     <!-- Top: Empty space or tiny header if needed, but we keep it clean -->

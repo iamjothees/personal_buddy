@@ -37,7 +37,6 @@ class Timer extends Component
         }
     }
 
-    #[Livewire\Attributes\On('reverb-timer-synced')]
     public function syncState()
     {
         $this->loadActiveSession();

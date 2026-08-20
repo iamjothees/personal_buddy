@@ -16,7 +16,6 @@ class Dashboard extends Component
     }
 
     #[On('timer-stopped')]
-    #[On('reverb-timer-synced')]
     public function loadRecentSessions()
     {
         $this->recentSessions = TimerSession::where('status', 'stopped')

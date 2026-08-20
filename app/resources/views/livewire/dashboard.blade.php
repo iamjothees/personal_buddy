@@ -1,4 +1,4 @@
-<div class="max-w-5xl mx-auto space-y-6 md:space-y-8">
+<div class="max-w-5xl mx-auto space-y-6 md:space-y-8" @reverb-timer-synced.window="$wire.loadRecentSessions()">
     
     <!-- Header (Hidden on mobile since top bar has title) -->
     <header class="hidden md:flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
