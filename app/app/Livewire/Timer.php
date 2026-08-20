@@ -3,43 +3,121 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use App\Models\TimerSession;
 
 class Timer extends Component
 {
+    public $sessionId = null;
     public $state = 'stopped'; // stopped, running, paused
     public $logs = [];
     public $accumulatedTime = 0; // in seconds
     public $lastStartTime = null;
 
+    public function mount()
+    {
+        $this->loadActiveSession();
+    }
+
+    public function loadActiveSession()
+    {
+        $session = TimerSession::where('status', '!=', 'stopped')->first();
+        
+        if ($session) {
+            $this->sessionId = $session->id;
+            $this->state = $session->status;
+            $this->accumulatedTime = $session->accumulated_time;
+            $this->lastStartTime = $session->last_started_at;
+            $this->fetchLogs();
+        }
+    }
+
+    public function fetchLogs()
+    {
+        if ($this->sessionId) {
+            $this->logs = \App\Models\TimerLog::where('timer_session_id', $this->sessionId)
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(fn($log) => [
+                    'action' => $log->action,
+                    'time' => $log->created_at->format('H:i:s')
+                ])
+                ->toArray();
+        }
+    }
+
     public function start()
     {
+        $session = TimerSession::create([
+            'status' => 'running',
+            'accumulated_time' => 0,
+            'last_started_at' => now()->timestamp
+        ]);
+
+        $this->sessionId = $session->id;
         $this->state = 'running';
-        $this->lastStartTime = now()->timestamp;
-        array_unshift($this->logs, ['action' => 'Started', 'time' => now()->toDateTimeString()]);
+        $this->accumulatedTime = 0;
+        $this->lastStartTime = $session->last_started_at;
+
+        $session->logs()->create(['action' => 'Started']);
+        $this->fetchLogs();
     }
 
     public function pause($currentAccumulated)
     {
+        if (!$this->sessionId) return;
+        
+        $session = TimerSession::find($this->sessionId);
+        $session->update([
+            'status' => 'paused',
+            'accumulated_time' => (int) $currentAccumulated,
+            'last_started_at' => null
+        ]);
+
         $this->state = 'paused';
-        $this->accumulatedTime = $currentAccumulated;
+        $this->accumulatedTime = (int) $currentAccumulated;
         $this->lastStartTime = null;
-        array_unshift($this->logs, ['action' => 'Paused', 'time' => now()->toDateTimeString()]);
+
+        $session->logs()->create(['action' => 'Paused']);
+        $this->fetchLogs();
     }
 
     public function resume()
     {
+        if (!$this->sessionId) return;
+        
+        $session = TimerSession::find($this->sessionId);
+        $session->update([
+            'status' => 'running',
+            'last_started_at' => now()->timestamp
+        ]);
+
         $this->state = 'running';
-        $this->lastStartTime = now()->timestamp;
-        array_unshift($this->logs, ['action' => 'Resumed', 'time' => now()->toDateTimeString()]);
+        $this->lastStartTime = $session->last_started_at;
+
+        $session->logs()->create(['action' => 'Resumed']);
+        $this->fetchLogs();
     }
 
     public function stop($currentAccumulated)
     {
+        if (!$this->sessionId) return;
+        
+        $session = TimerSession::find($this->sessionId);
+        $session->update([
+            'status' => 'stopped',
+            'accumulated_time' => (int) $currentAccumulated,
+            'last_started_at' => null
+        ]);
+
+        $totalFormatted = gmdate("H:i:s", (int) $currentAccumulated);
+        $session->logs()->create(['action' => "Stopped (Total: $totalFormatted)"]);
+
+        // Reset UI state for the next session
         $this->state = 'stopped';
-        $this->accumulatedTime = $currentAccumulated;
+        $this->accumulatedTime = 0;
         $this->lastStartTime = null;
-        array_unshift($this->logs, ['action' => 'Stopped (Total: ' . gmdate("H:i:s", $currentAccumulated) . ')', 'time' => now()->toDateTimeString()]);
-        $this->accumulatedTime = 0; // Reset after stopping
+        $this->sessionId = null; // Detach from this session so next Start creates a new one
+        $this->logs = []; // Clear logs for the fresh UI
     }
 
     public function render()

@@ -116,7 +116,7 @@
                     @foreach($logs as $log)
                         <li class="px-4 py-3 flex justify-between items-center text-sm">
                             <span class="font-medium text-gray-700 dark:text-gray-300">{{ $log['action'] }}</span>
-                            <span class="text-gray-400 dark:text-gray-500 tabular-nums text-[11px] font-mono">{{ \Carbon\Carbon::parse($log['time'])->format('H:i:s') }}</span>
+                            <span class="text-gray-400 dark:text-gray-500 tabular-nums text-[11px] font-mono">{{ $log['time'] }}</span>
                         </li>
                     @endforeach
                 </ul>
