@@ -2,6 +2,7 @@
 #include "Config.h"
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <ArduinoJson.h>
 
 NetworkManager::NetworkManager() {}
 
@@ -20,6 +21,62 @@ void NetworkManager::connect(std::function<void()> onConnecting, std::function<v
     Serial.println(WiFi.localIP());
     
     if (onConnected) onConnected();
+}
+
+void NetworkManager::beginWebSocket(std::function<void(String)> onStateChange) {
+    this->onStateChangeCallback = onStateChange;
+    
+    String wsUrl = String("/app/") + WS_APP_KEY + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
+    webSocket.begin(WS_HOST, WS_PORT, wsUrl);
+    
+    webSocket.onEvent([this](WStype_t type, uint8_t * payload, size_t length) {
+        this->webSocketEvent(type, payload, length);
+    });
+    
+    webSocket.setReconnectInterval(5000);
+}
+
+void NetworkManager::loop() {
+    webSocket.loop();
+}
+
+void NetworkManager::webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
+    switch(type) {
+        case WStype_DISCONNECTED:
+            Serial.println("[WS] Disconnected!");
+            break;
+        case WStype_CONNECTED:
+            Serial.println("[WS] Connected to url!");
+            // Subscribe to channel
+            webSocket.sendTXT("{\"event\":\"pusher:subscribe\",\"data\":{\"auth\":\"\",\"channel\":\"timer-channel\"}}");
+            break;
+        case WStype_TEXT:
+            {
+                String msg = (char*)payload;
+                // Serial.printf("[WS] Message: %s\n", msg.c_str());
+                
+                JsonDocument doc;
+                DeserializationError error = deserializeJson(doc, msg);
+                if (!error) {
+                    const char* eventName = doc["event"];
+                    if (eventName && String(eventName) == ".TimerStateChanged") {
+                        // The 'data' payload in Pusher is often a stringified JSON
+                        String innerData = doc["data"].as<String>();
+                        JsonDocument innerDoc;
+                        if (!deserializeJson(innerDoc, innerData)) {
+                            const char* action = innerDoc["action"];
+                            if (action && onStateChangeCallback) {
+                                onStateChangeCallback(String(action));
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        case WStype_PING:
+        case WStype_PONG:
+            break;
+    }
 }
 
 void NetworkManager::sendWebhook(const String& endpoint) {

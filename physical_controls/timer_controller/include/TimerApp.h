@@ -18,6 +18,7 @@ private:
 
     void handlePlayPause();
     void handleStop();
+    void handleServerStateChange(String action);
     void tick();
 
 public:

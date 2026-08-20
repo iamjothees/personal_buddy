@@ -8,6 +8,11 @@ extern const char* WIFI_SSID;
 extern const char* WIFI_PASSWORD;
 extern const String API_BASE_URL;
 
+// --- REVERB WEBSOCKET CONFIGURATION ---
+extern const char* WS_HOST;
+extern const uint16_t WS_PORT;
+extern const char* WS_APP_KEY;
+
 // --- PIN MAPPING ---
 // Buttons (Active Low - Internal Pullup)
 #define BTN_PLAY_PAUSE 18

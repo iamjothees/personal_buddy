@@ -7,15 +7,20 @@ void TimerApp::setup() {
     display.begin();
     input.begin();
     
-    // We pass lambda functions as callbacks for the WiFi connection process
     network.connect(
-        [this]() { this->display.toggleBlueLED(); }, // onConnecting: blink blue
-        [this]() { this->display.reset(); }          // onConnected: reset to solid blue and 00:00
+        [this]() { this->display.toggleBlueLED(); },
+        [this]() { 
+            this->display.reset(); 
+            this->network.beginWebSocket([this](String action) {
+                this->handleServerStateChange(action);
+            });
+        }
     );
 }
 
 void TimerApp::loop() {
     input.update();
+    network.loop();
     
     if (input.isPlayPausePressed()) {
         handlePlayPause();
@@ -26,6 +31,28 @@ void TimerApp::loop() {
     }
     
     tick();
+}
+
+void TimerApp::handleServerStateChange(String action) {
+    // When web browser clicks a button, Reverb sends the action here
+    if (action == "started" || action == "resumed") {
+        if (currentState != RUNNING) {
+            currentState = RUNNING;
+            display.setLEDs(true, false, false);
+            lastTickMillis = millis();
+        }
+    } else if (action == "paused") {
+        if (currentState != PAUSED) {
+            currentState = PAUSED;
+            display.setLEDs(false, true, false);
+        }
+    } else if (action == "stopped") {
+        if (currentState != STOPPED) {
+            currentState = STOPPED;
+            accumulatedTime = 0;
+            display.reset();
+        }
+    }
 }
 
 void TimerApp::handlePlayPause() {
