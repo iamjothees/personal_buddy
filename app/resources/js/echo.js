@@ -20,4 +20,7 @@ window.Echo.connector.pusher.connection.bind('state_change', function(states) {
 window.Echo.channel('timer-channel')
     .listen('.TimerStateChanged', (e) => {
         console.log('[Reverb] Received TimerStateChanged event on timer-channel:', e);
+        if (window.Livewire) {
+            window.Livewire.dispatch('reverb-timer-synced');
+        }
     });
