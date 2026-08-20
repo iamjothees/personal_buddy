@@ -118,6 +118,8 @@ class Timer extends Component
         $this->lastStartTime = null;
         $this->sessionId = null; // Detach from this session so next Start creates a new one
         $this->logs = []; // Clear logs for the fresh UI
+
+        $this->dispatch('timer-stopped');
     }
 
     public function render()

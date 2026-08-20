@@ -91,6 +91,37 @@
                     </button>
                 </div>
             </div>
+            <!-- Recent Sessions -->
+            <div class="bg-white dark:bg-[#111] rounded-3xl p-6 border border-gray-100 dark:border-gray-800/60 shadow-sm flex-1">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Recent Sessions</h3>
+                    <i data-lucide="history" class="w-4 h-4 text-gray-400"></i>
+                </div>
+                
+                @if(count($recentSessions) > 0)
+                    <div class="space-y-3">
+                        @foreach($recentSessions as $session)
+                            <div class="flex justify-between items-center p-3 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800/50">
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
+                                        {{ $session->updated_at->diffForHumans() }}
+                                    </span>
+                                    <span class="text-[10px] text-gray-500 dark:text-gray-500">
+                                        {{ $session->updated_at->format('M d, Y') }}
+                                    </span>
+                                </div>
+                                <div class="font-mono text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                                    {{ gmdate("H:i:s", $session->accumulated_time) }}
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-6 text-sm text-gray-400 dark:text-gray-600">
+                        No past sessions found.
+                    </div>
+                @endif
+            </div>
         </div>
 
     </div>
