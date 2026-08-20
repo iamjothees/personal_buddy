@@ -1,12 +1,12 @@
-#ifndef LARAVEL_CLIENT_H
-#define LARAVEL_CLIENT_H
+#ifndef BACKEND_SYNC_CLIENT_H
+#define BACKEND_SYNC_CLIENT_H
 
 #include "Interfaces.h"
 #include <WiFi.h>
 #include <WebSocketsClient.h>
 #include <functional>
 
-class LaravelClient : public ICommandSender {
+class BackendSyncClient : public ICommandSender {
 private:
     WebSocketsClient webSocket;
     std::function<void(String)> onStateChangeCallback;
@@ -15,7 +15,7 @@ private:
     void webSocketEvent(WStype_t type, uint8_t * payload, size_t length);
 
 public:
-    LaravelClient(String baseUrl);
+    BackendSyncClient(String baseUrl);
     
     void connectWiFi(const char* ssid, const char* password, std::function<void()> onConnecting, std::function<void()> onConnected);
     void connectWebSocket(const char* host, uint16_t port, const char* appKey, std::function<void(String)> onStateChange);
@@ -25,4 +25,4 @@ public:
     void sendCommand(const String& command) override;
 };
 
-#endif // LARAVEL_CLIENT_H
+#endif // BACKEND_SYNC_CLIENT_H

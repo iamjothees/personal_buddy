@@ -3,7 +3,7 @@
 
 #include "TM1637TimeDisplay.h"
 #include "LedStatusIndicator.h"
-#include "LaravelClient.h"
+#include "BackendSyncClient.h"
 #include "ButtonController.h"
 #include "TimerApp.h"
 
@@ -19,7 +19,7 @@ const char* WS_APP_KEY = "your_reverb_app_key";
 // --- COMPONENTS ---
 TM1637TimeDisplay* timeDisplay;
 LedStatusIndicator* statusIndicator;
-LaravelClient* networkClient;
+BackendSyncClient* networkClient;
 TimerApp* app;
 
 ButtonController* btnPlayPause;
@@ -36,7 +36,7 @@ void setup() {
     statusIndicator->init();
 
     // 2. Initialize Network (Client)
-    networkClient = new LaravelClient(API_BASE_URL);
+    networkClient = new BackendSyncClient(API_BASE_URL);
 
     // 3. Initialize Core App (Dependency Injection)
     app = new TimerApp(timeDisplay, statusIndicator, networkClient);

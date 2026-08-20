@@ -1,10 +1,10 @@
-#include "LaravelClient.h"
+#include "BackendSyncClient.h"
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
-LaravelClient::LaravelClient(String url) : baseUrl(url) {}
+BackendSyncClient::BackendSyncClient(String url) : baseUrl(url) {}
 
-void LaravelClient::connectWiFi(const char* ssid, const char* password, std::function<void()> onConnecting, std::function<void()> onConnected) {
+void BackendSyncClient::connectWiFi(const char* ssid, const char* password, std::function<void()> onConnecting, std::function<void()> onConnected) {
     Serial.print("Connecting to WiFi");
     WiFi.begin(ssid, password);
     
@@ -21,7 +21,7 @@ void LaravelClient::connectWiFi(const char* ssid, const char* password, std::fun
     if (onConnected) onConnected();
 }
 
-void LaravelClient::connectWebSocket(const char* host, uint16_t port, const char* appKey, std::function<void(String)> onStateChange) {
+void BackendSyncClient::connectWebSocket(const char* host, uint16_t port, const char* appKey, std::function<void(String)> onStateChange) {
     this->onStateChangeCallback = onStateChange;
     
     String wsUrl = String("/app/") + appKey + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
@@ -34,11 +34,11 @@ void LaravelClient::connectWebSocket(const char* host, uint16_t port, const char
     webSocket.setReconnectInterval(5000);
 }
 
-void LaravelClient::loop() {
+void BackendSyncClient::loop() {
     webSocket.loop();
 }
 
-void LaravelClient::webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
+void BackendSyncClient::webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
     switch(type) {
         case WStype_DISCONNECTED:
             break;
@@ -72,7 +72,7 @@ void LaravelClient::webSocketEvent(WStype_t type, uint8_t * payload, size_t leng
     }
 }
 
-void LaravelClient::sendCommand(const String& command) {
+void BackendSyncClient::sendCommand(const String& command) {
     if (WiFi.status() == WL_CONNECTED) {
         HTTPClient http;
         String url = baseUrl + command; // command should be e.g. "/start"
