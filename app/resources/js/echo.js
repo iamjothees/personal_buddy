@@ -14,12 +14,11 @@ window.Echo = new Echo({
 });
 
 window.Echo.connector.pusher.connection.bind('state_change', function(states) {
-    console.log('[Reverb] Connection state changed from ' + states.previous + ' to ' + states.current);
+    // Connection state changes
 });
 
 window.Echo.channel('timer-channel')
     .listen('.TimerStateChanged', (e) => {
-        console.log('[Reverb] Received TimerStateChanged event on timer-channel:', e);
         window.dispatchEvent(new CustomEvent('reverb-timer-synced'));
         if (window.Livewire) {
             window.Livewire.dispatch('reverb-timer-synced');
