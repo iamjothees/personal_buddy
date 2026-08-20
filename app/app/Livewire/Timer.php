@@ -76,6 +76,8 @@ class Timer extends Component
 
         $session->logs()->create(['action' => 'Started']);
         $this->fetchLogs();
+
+        broadcast(new \App\Events\TimerStateChanged('started'))->toOthers();
     }
 
     public function pause($currentAccumulated)
@@ -95,6 +97,8 @@ class Timer extends Component
 
         $session->logs()->create(['action' => 'Paused']);
         $this->fetchLogs();
+
+        broadcast(new \App\Events\TimerStateChanged('paused'))->toOthers();
     }
 
     public function resume()
@@ -112,6 +116,8 @@ class Timer extends Component
 
         $session->logs()->create(['action' => 'Resumed']);
         $this->fetchLogs();
+
+        broadcast(new \App\Events\TimerStateChanged('resumed'))->toOthers();
     }
 
     public function stop($currentAccumulated)
@@ -136,6 +142,7 @@ class Timer extends Component
         $this->logs = []; // Clear logs for the fresh UI
 
         $this->dispatch('timer-stopped');
+        broadcast(new \App\Events\TimerStateChanged('stopped'))->toOthers();
     }
 
     public function render()
