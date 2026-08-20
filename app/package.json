@@ -18,6 +18,8 @@
     },
     "dependencies": {
         "alpinejs": "^3.16.2",
-        "lucide": "^1.33.0"
+        "laravel-echo": "^2.4.0",
+        "lucide": "^1.33.0",
+        "pusher-js": "^8.6.0"
     }
 }

@@ -16,6 +16,7 @@ class Dashboard extends Component
     }
 
     #[On('timer-stopped')]
+    #[On('echo:timer-channel,TimerStateChanged')]
     public function loadRecentSessions()
     {
         $this->recentSessions = TimerSession::where('status', 'stopped')

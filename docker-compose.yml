@@ -10,6 +10,17 @@ services:
     working_dir: /var/www/html
     networks:
       - tunnel_net
+  reverb:
+    container_name: personal_buddy-reverb
+    image: personal_buddy:latest
+    volumes:
+      - ./app:/var/www/html
+    ports:
+      - 8080:8080
+    working_dir: /var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    networks:
+      - tunnel_net
   db:
     container_name: personal_buddy-db
     image: mysql:8.0

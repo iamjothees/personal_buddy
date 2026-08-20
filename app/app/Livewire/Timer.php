@@ -28,6 +28,22 @@ class Timer extends Component
             $this->accumulatedTime = $session->accumulated_time;
             $this->lastStartTime = $session->last_started_at;
             $this->fetchLogs();
+        } else {
+            $this->state = 'stopped';
+            $this->accumulatedTime = 0;
+            $this->lastStartTime = null;
+            $this->sessionId = null;
+            $this->logs = [];
+        }
+    }
+
+    #[Livewire\Attributes\On('echo:timer-channel,TimerStateChanged')]
+    public function syncState()
+    {
+        $this->loadActiveSession();
+        // If it transitioned to stopped, we need to dispatch timer-stopped to dashboard
+        if ($this->state === 'stopped') {
+            $this->dispatch('timer-stopped');
         }
     }
 
