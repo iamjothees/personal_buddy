@@ -37,11 +37,10 @@ class Timer extends Component
         }
     }
 
-    #[Livewire\Attributes\On('echo:timer-channel,TimerStateChanged')]
+    #[Livewire\Attributes\On('echo:timer-channel,.TimerStateChanged')]
     public function syncState()
     {
         $this->loadActiveSession();
-        // If it transitioned to stopped, we need to dispatch timer-stopped to dashboard
         if ($this->state === 'stopped') {
             $this->dispatch('timer-stopped');
         }
@@ -63,6 +62,12 @@ class Timer extends Component
 
     public function start()
     {
+        // Validation: Cannot start if there is already an active session
+        if (TimerSession::where('status', '!=', 'stopped')->exists()) {
+            $this->loadActiveSession();
+            return;
+        }
+
         $session = TimerSession::create([
             'status' => 'running',
             'accumulated_time' => 0,
@@ -85,6 +90,13 @@ class Timer extends Component
         if (!$this->sessionId) return;
         
         $session = TimerSession::find($this->sessionId);
+        
+        // Validation: Cannot pause if session is outdated, stopped, or already paused
+        if (!$session || $session->status !== 'running') {
+            $this->loadActiveSession();
+            return;
+        }
+
         $session->update([
             'status' => 'paused',
             'accumulated_time' => (int) $currentAccumulated,
@@ -106,6 +118,13 @@ class Timer extends Component
         if (!$this->sessionId) return;
         
         $session = TimerSession::find($this->sessionId);
+        
+        // Validation: Cannot resume if session is outdated, stopped, or already running
+        if (!$session || $session->status !== 'paused') {
+            $this->loadActiveSession();
+            return;
+        }
+
         $session->update([
             'status' => 'running',
             'last_started_at' => now()->timestamp
@@ -125,6 +144,13 @@ class Timer extends Component
         if (!$this->sessionId) return;
         
         $session = TimerSession::find($this->sessionId);
+        
+        // Validation: Cannot stop if session is outdated or already stopped
+        if (!$session || $session->status === 'stopped') {
+            $this->loadActiveSession();
+            return;
+        }
+
         $session->update([
             'status' => 'stopped',
             'accumulated_time' => (int) $currentAccumulated,
@@ -134,12 +160,11 @@ class Timer extends Component
         $totalFormatted = gmdate("H:i:s", (int) $currentAccumulated);
         $session->logs()->create(['action' => "Stopped (Total: $totalFormatted)"]);
 
-        // Reset UI state for the next session
         $this->state = 'stopped';
         $this->accumulatedTime = 0;
         $this->lastStartTime = null;
-        $this->sessionId = null; // Detach from this session so next Start creates a new one
-        $this->logs = []; // Clear logs for the fresh UI
+        $this->sessionId = null;
+        $this->logs = [];
 
         $this->dispatch('timer-stopped');
         broadcast(new \App\Events\TimerStateChanged('stopped'));

@@ -25,4 +25,9 @@ class TimerStateChanged implements ShouldBroadcastNow
             new Channel('timer-channel'),
         ];
     }
+
+    public function broadcastAs(): string
+    {
+        return 'TimerStateChanged';
+    }
 }
