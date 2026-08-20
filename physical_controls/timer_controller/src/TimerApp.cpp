@@ -1,79 +1,50 @@
 #include "TimerApp.h"
 
-TimerApp::TimerApp() 
-    : currentState(STOPPED), accumulatedTime(0), lastTickMillis(0) {}
-
-void TimerApp::setup() {
-    display.begin();
-    input.begin();
-    
-    network.connect(
-        [this]() { this->display.toggleBlueLED(); },
-        [this]() { 
-            this->display.reset(); 
-            this->network.beginWebSocket([this](String action) {
-                this->handleServerStateChange(action);
-            });
-        }
-    );
-}
-
-void TimerApp::loop() {
-    input.update();
-    network.loop();
-    
-    if (input.isPlayPausePressed()) {
-        handlePlayPause();
-    }
-    
-    if (input.isStopPressed()) {
-        handleStop();
-    }
-    
-    tick();
-}
-
-void TimerApp::handleServerStateChange(String action) {
-    // When web browser clicks a button, Reverb sends the action here
-    if (action == "started" || action == "resumed") {
-        if (currentState != RUNNING) {
-            currentState = RUNNING;
-            display.setLEDs(true, false, false);
-            lastTickMillis = millis();
-        }
-    } else if (action == "paused") {
-        if (currentState != PAUSED) {
-            currentState = PAUSED;
-            display.setLEDs(false, true, false);
-        }
-    } else if (action == "stopped") {
-        if (currentState != STOPPED) {
-            currentState = STOPPED;
-            accumulatedTime = 0;
-            display.reset();
-        }
-    }
-}
+TimerApp::TimerApp(ITimeDisplay* disp, IStatusIndicator* ind, ICommandSender* cmd)
+    : display(disp), indicator(ind), commander(cmd), currentState(STOPPED), accumulatedTime(0), lastTickMillis(0) {}
 
 void TimerApp::handlePlayPause() {
     if (currentState == STOPPED || currentState == PAUSED) {
-        network.sendWebhook(currentState == STOPPED ? "/start" : "/resume");
+        commander->sendCommand(currentState == STOPPED ? "/start" : "/resume");
         currentState = RUNNING;
-        display.setLEDs(true, false, false);
+        indicator->setStatus(RUNNING);
         lastTickMillis = millis();
     } else if (currentState == RUNNING) {
-        network.sendWebhook("/pause");
+        commander->sendCommand("/pause");
         currentState = PAUSED;
-        display.setLEDs(false, true, false);
+        indicator->setStatus(PAUSED);
     }
 }
 
 void TimerApp::handleStop() {
     if (currentState != STOPPED) {
-        network.sendWebhook("/stop");
+        commander->sendCommand("/stop");
         currentState = STOPPED;
         accumulatedTime = 0;
-        display.reset();
+        display->clear();
+        indicator->setStatus(STOPPED);
+    }
+}
+
+void TimerApp::handleServerStateChange(String action) {
+    if (action == "started" || action == "resumed") {
+        if (currentState != RUNNING) {
+            currentState = RUNNING;
+            indicator->setStatus(RUNNING);
+            lastTickMillis = millis();
+        }
+    } else if (action == "paused") {
+        if (currentState != PAUSED) {
+            currentState = PAUSED;
+            indicator->setStatus(PAUSED);
+        }
+    } else if (action == "stopped") {
+        if (currentState != STOPPED) {
+            currentState = STOPPED;
+            accumulatedTime = 0;
+            display->clear();
+            indicator->setStatus(STOPPED);
+        }
     }
 }
 
@@ -82,9 +53,9 @@ void TimerApp::tick() {
         if (millis() - lastTickMillis >= 1000) {
             accumulatedTime++;
             lastTickMillis += 1000;
-            display.updateTime(accumulatedTime, currentState);
+            display->showTime(accumulatedTime / 60, accumulatedTime % 60, true);
         }
     } else if (currentState == PAUSED) {
-        display.updateTime(accumulatedTime, currentState); // Keeps colon solid
+        display->showTime(accumulatedTime / 60, accumulatedTime % 60, true);
     }
 }

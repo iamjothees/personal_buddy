@@ -1,30 +1,26 @@
 #ifndef TIMER_APP_H
 #define TIMER_APP_H
 
-#include "NetworkManager.h"
-#include "DisplayManager.h"
-#include "InputManager.h"
+#include "Interfaces.h"
 #include "TimerState.h"
 
 class TimerApp {
 private:
-    NetworkManager network;
-    DisplayManager display;
-    InputManager input;
+    ITimeDisplay* display;
+    IStatusIndicator* indicator;
+    ICommandSender* commander;
     
     TimerState currentState;
     unsigned long accumulatedTime;
     unsigned long lastTickMillis;
 
+public:
+    TimerApp(ITimeDisplay* display, IStatusIndicator* indicator, ICommandSender* commander);
+    
     void handlePlayPause();
     void handleStop();
     void handleServerStateChange(String action);
     void tick();
-
-public:
-    TimerApp();
-    void setup();
-    void loop();
 };
 
 #endif // TIMER_APP_H

@@ -1,14 +1,12 @@
-#include "NetworkManager.h"
-#include "Config.h"
-#include <WiFi.h>
+#include "LaravelClient.h"
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
-NetworkManager::NetworkManager() {}
+LaravelClient::LaravelClient(String url) : baseUrl(url) {}
 
-void NetworkManager::connect(std::function<void()> onConnecting, std::function<void()> onConnected) {
+void LaravelClient::connectWiFi(const char* ssid, const char* password, std::function<void()> onConnecting, std::function<void()> onConnected) {
     Serial.print("Connecting to WiFi");
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    WiFi.begin(ssid, password);
     
     while (WiFi.status() != WL_CONNECTED) {
         if (onConnecting) onConnecting();
@@ -23,11 +21,11 @@ void NetworkManager::connect(std::function<void()> onConnecting, std::function<v
     if (onConnected) onConnected();
 }
 
-void NetworkManager::beginWebSocket(std::function<void(String)> onStateChange) {
+void LaravelClient::connectWebSocket(const char* host, uint16_t port, const char* appKey, std::function<void(String)> onStateChange) {
     this->onStateChangeCallback = onStateChange;
     
-    String wsUrl = String("/app/") + WS_APP_KEY + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
-    webSocket.begin(WS_HOST, WS_PORT, wsUrl);
+    String wsUrl = String("/app/") + appKey + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
+    webSocket.begin(host, port, wsUrl);
     
     webSocket.onEvent([this](WStype_t type, uint8_t * payload, size_t length) {
         this->webSocketEvent(type, payload, length);
@@ -36,31 +34,26 @@ void NetworkManager::beginWebSocket(std::function<void(String)> onStateChange) {
     webSocket.setReconnectInterval(5000);
 }
 
-void NetworkManager::loop() {
+void LaravelClient::loop() {
     webSocket.loop();
 }
 
-void NetworkManager::webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
+void LaravelClient::webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
     switch(type) {
         case WStype_DISCONNECTED:
-            Serial.println("[WS] Disconnected!");
             break;
         case WStype_CONNECTED:
-            Serial.println("[WS] Connected to url!");
             // Subscribe to channel
             webSocket.sendTXT("{\"event\":\"pusher:subscribe\",\"data\":{\"auth\":\"\",\"channel\":\"timer-channel\"}}");
             break;
         case WStype_TEXT:
             {
                 String msg = (char*)payload;
-                // Serial.printf("[WS] Message: %s\n", msg.c_str());
-                
                 JsonDocument doc;
                 DeserializationError error = deserializeJson(doc, msg);
                 if (!error) {
                     const char* eventName = doc["event"];
                     if (eventName && String(eventName) == ".TimerStateChanged") {
-                        // The 'data' payload in Pusher is often a stringified JSON
                         String innerData = doc["data"].as<String>();
                         JsonDocument innerDoc;
                         if (!deserializeJson(innerDoc, innerData)) {
@@ -79,22 +72,13 @@ void NetworkManager::webSocketEvent(WStype_t type, uint8_t * payload, size_t len
     }
 }
 
-void NetworkManager::sendWebhook(const String& endpoint) {
+void LaravelClient::sendCommand(const String& command) {
     if (WiFi.status() == WL_CONNECTED) {
         HTTPClient http;
-        String url = API_BASE_URL + endpoint;
+        String url = baseUrl + command; // command should be e.g. "/start"
         http.begin(url);
         http.addHeader("Content-Type", "application/json");
-        
-        int httpResponseCode = http.POST("{}");
-        
-        if (httpResponseCode > 0) {
-            Serial.printf("Webhook %s sent! Response code: %d\n", endpoint.c_str(), httpResponseCode);
-        } else {
-            Serial.printf("Error sending webhook %s: %s\n", endpoint.c_str(), http.errorToString(httpResponseCode).c_str());
-        }
+        int response = http.POST("{}");
         http.end();
-    } else {
-        Serial.println("WiFi Disconnected. Cannot send webhook.");
     }
 }
